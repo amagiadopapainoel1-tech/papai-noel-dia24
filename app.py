@@ -23,15 +23,18 @@ NOEL_FOTO_PATH = "static/capa_2026.jpg"
 
 VALOR_SESSAO = 50.00
 WHATSAPP_NOEL = "5541997565882"
-PIX_COPIA_COLA = "00020126360014br.gov.bcb.pix0114+5541997565882520400005303986540550.005802BR5912PAULO_DUARTE6008Curitiba610981550-bc1qruqmcx20vwhv5dav2hlr4yg9n20kqz0fescezh"
-
+PIX_COPIA_COLA = (
+    "00020126360014br.gov.bcb.pix0114+5541997565882"
+    "520400005303986540550.005802BR5912PAULO_DUARTE"
+    "6008Curitiba610981550-bc1qruqmcx20vwhv5dav2hlr4yg9n20kqz0fescezh"
+)
 
 def salvar_na_planilha(linha):
     if not GOOGLE_CREDENTIALS or not SHEET_ID:
         return
     try:
         creds_dict = json.loads(GOOGLE_CREDENTIALS)
-        base_auth = "https://www." + "googleapis.com/auth/"
+        base_auth = "https://" + "www.googleapis" + ".com/auth/"
         scopes = list((base_auth + "spreadsheets", base_auth + "drive"))
         creds = Credentials.from_service_account_info(creds_dict, scopes=scopes)
         client = gspread.authorize(creds)
@@ -39,7 +42,6 @@ def salvar_na_planilha(linha):
         sheet.append_row(linha, value_input_option="USER_ENTERED")
     except Exception as e:
         print(f"Aviso: erro ao salvar na planilha Google: {e}")
-
 
 def criar_tabela():
     conn = sqlite3.connect("database.db")
@@ -64,11 +66,9 @@ def criar_tabela():
     conn.commit()
     conn.close()
 
-
 criar_tabela()
 
 DIAS_SEMANA = ("Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo")
-
 
 def gerar_datas_2026():
     dt = datetime(2026, 12, 24)
@@ -76,7 +76,6 @@ def gerar_datas_2026():
     dia_nome = DIAS_SEMANA.__getitem__(dt.weekday())
     texto_br = f"{dt.strftime('%d/%m/%Y')} ({dia_nome}) - Especial Entrega de Presentes"
     return list((dict(valor=valor_iso, texto=texto_br),))
-
 
 def gerar_horarios(data_str):
     try:
@@ -98,7 +97,6 @@ def gerar_horarios(data_str):
 
     return horarios
 
-
 def horarios_ocupados(data_str):
     conn = sqlite3.connect("database.db")
     cursor = conn.cursor()
@@ -106,7 +104,6 @@ def horarios_ocupados(data_str):
     dados = cursor.fetchall()
     conn.close()
     return {linha.__getitem__(0) for linha in dados}
-
 
 @app.route("/horarios_indisponiveis", methods=list(("POST",)))
 def horarios_indisponiveis():
@@ -121,7 +118,6 @@ def horarios_indisponiveis():
         horarios_disponiveis=todos,
         ocupados=list(ocupados)
     ))
-
 
 def enviar_email(destinatario, responsavel, data_br, horario, valor_total):
     if not destinatario or not EMAIL_REMETENTE or not EMAIL_PASSWORD:
@@ -169,7 +165,6 @@ Esperamos sua família com muito carinho! 🎄
     except Exception as e:
         print(f"Aviso: não foi possível enviar e-mail automático: {e}")
 
-
 @app.route("/")
 def index():
     return render_template(
@@ -179,7 +174,6 @@ def index():
         pix_copia_cola=PIX_COPIA_COLA,
         whatsapp_noel=WHATSAPP_NOEL
     )
-
 
 @app.route("/enviar", methods=list(("POST",)))
 def enviar():
@@ -251,7 +245,12 @@ def enviar():
         horario=horario,
         responsavel=responsavel,
         criancas=numero_criancas,
-        adultos=numero_adultos
+        adultos=numero_adultos,
+        telefone=telefone,
+        email=email,
+        bairro=bairro,
+        valor_total=f"{valor_total:.2f}",
+        status=status_pagamento
     )
 
     return render_template(
@@ -262,50 +261,5 @@ def enviar():
         whatsapp_noel=WHATSAPP_NOEL
     )
 
-
-@app.route("/agenda")
-def agenda():
-    conn = sqlite3.connect("database.db")
-    cursor = conn.cursor()
-    cursor.execute("""
-        SELECT id, data, horario, responsavel, numero_criancas, telefone, status_pagamento, observacoes, bairro
-        FROM agendamentos
-        ORDER BY data ASC, horario ASC
-    """)
-    registros = cursor.fetchall()
-    conn.close()
-
-    lista_formatada = list()
-    for r in registros:
-        try:
-            d_br = datetime.strptime(r.__getitem__(1), "%Y-%m-%d").strftime("%d/%m/%Y")
-        except Exception:
-            d_br = r.__getitem__(1)
-        lista_formatada.append(dict(
-            id=r.__getitem__(0),
-            data=d_br,
-            horario=r.__getitem__(2),
-            responsavel=r.__getitem__(3),
-            criancas=r.__getitem__(4),
-            telefone=r.__getitem__(5),
-            status=r.__getitem__(6),
-            obs=r.__getitem__(7),
-            bairro=r.__getitem__(8)
-        ))
-
-    return render_template("agenda.html", agendamentos=lista_formatada)
-
-
-@app.route("/excluir/<int:id_reserva>", methods=list(("POST",)))
-def excluir(id_reserva):
-    conn = sqlite3.connect("database.db")
-    cursor = conn.cursor()
-    cursor.execute("DELETE FROM agendamentos WHERE id = ?", (id_reserva,))
-    conn.commit()
-    conn.close()
-    return redirect("/agenda")
-
-
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 10000))
-    app.run(host="0.0.0.0", port=port)
+    app.run(debug=True)
