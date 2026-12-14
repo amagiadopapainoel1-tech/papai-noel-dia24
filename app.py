@@ -83,13 +83,13 @@ def gerar_horarios(data_str):
         return list()
 
     inicio = dt.replace(hour=19, minute=0)
-    fim = dt.replace(hour=23, minute=58)
+    fim = dt.replace(hour=23, minute=55)
 
     horarios = list()
     atual = inicio
     while atual <= fim:
         horarios.append(atual.strftime("%H:%M"))
-        atual += timedelta(minutes=2)
+        atual += timedelta(minutes=5)
 
     return horarios
 
@@ -131,7 +131,7 @@ Olá {responsavel}!
 Sua pré-reserva para a Entrega de Presentes no Recanto do Papai Noel (Bairro Uberaba - Curitiba) foi registrada! 🎅✨
 
 📅 Data: {data_br}
-⏰ Horário: {horario} (Atendimento exclusivo de 2 minutos para entrega dos presentes)
+⏰ Horário: {horario} (Atendimento exclusivo de 5 minutos para entrega dos presentes)
 🎁 REGRA IMPORTANTE: Os presentes devem ser entregues antecipadamente no nosso espaço ATÉ AS 14H00 do dia 24/12!
 💰 Valor por família: R$ {valor_total:.2f}
 
@@ -240,13 +240,9 @@ def enviar():
         data_br=data_br,
         horario=horario,
         responsavel=responsavel,
-        criancas=numero_criancas,
-        adultos=numero_adultos,
-        telefone=telefone,
-        email=email,
-        bairro=bairro,
-        valor_total=f"{valor_total:.2f}",
-        status=status_pagamento
+        numero_criancas=numero_criancas,
+        numero_adultos=numero_adultos,
+        valor_total=f"{valor_total:.2f}".replace(".", ",")
     )
 
     return render_template(
@@ -258,4 +254,5 @@ def enviar():
     )
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.getenv("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
