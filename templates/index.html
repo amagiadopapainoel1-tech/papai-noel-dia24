@@ -136,3 +136,43 @@
                 </div>
                 <div class="form-group">
                     <label for="observacoes">10. Nome das Crianças / Observações *</label>
+                                        <textarea id="observacoes" name="observacoes" rows="2" placeholder="Informe o nome das crianças para identificação dos presentes" required></textarea>
+                </div>
+                <button type="submit" class="btn-submit">Reservar Horário • R$ 50,00</button>
+            </form>
+        {% endif %}
+    </div>
+    <div class="footer">Recanto do Papai Noel • Bairro Uberaba • Curitiba - PR<br>Apoio de Mídia: BackstageTV.com.br/projetos</div>
+</div>
+<script>
+    const codigoPix = "{{ pix_copia_cola }}";
+    async function carregarHorarios() {
+        const dataSelecionada = document.getElementById("data").value;
+        const selectHorario = document.getElementById("horario");
+        if (!dataSelecionada) { selectHorario.innerHTML = '<option value="">Selecione a data primeiro...</option>'; return; }
+        selectHorario.innerHTML = '<option value="">Carregando horários...</option>';
+        const formData = new FormData();
+        formData.append("data", dataSelecionada);
+        try {
+            const resposta = await fetch("/horarios_indisponiveis", { method: "POST", body: formData });
+            const dados = await resposta.json();
+            const todos = dados.horarios_disponiveis || new Array();
+            const ocupados = dados.ocupados || new Array();
+            selectHorario.innerHTML = "";
+            todos.forEach(hora => {
+                const option = document.createElement("option");
+                option.value = hora;
+                if (ocupados.includes(hora)) { option.textContent = hora + " - (ESGOTADO)"; option.disabled = true; }
+                else { option.textContent = hora + " - Disponível"; }
+                selectHorario.appendChild(option);
+            });
+        } catch (e) { selectHorario.innerHTML = '<option value="">Erro ao carregar horários</option>'; }
+    }
+    function copiarPix() {
+        navigator.clipboard.writeText(codigoPix).then(() => { alert("Código PIX copiado! Agora abra o app do seu banco e escolha 'PIX Copia e Cola'."); });
+    }
+    window.addEventListener("DOMContentLoaded", carregarHorarios);
+</script>
+</body>
+</html>
+
