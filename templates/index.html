@@ -1,3 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recanto do Papai Noel - Especial Entrega de Presentes 24/12</title>
+    <style>
+        :root {
+            --bg-dark: #140808;
+            --card-bg: #220d0d;
+            --gold: #e5c158;
+            --gold-light: #f7df8b;
+            --text-light: #f8f5f0;
+            --border-gold: rgba(229, 193, 88, 0.35);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-light); line-height: 1.5; padding: 16px; }
+        .container { max-width: 680px; margin: 0 auto; background: var(--card-bg); border: 1px solid var(--border-gold); border-radius: 16px; overflow: hidden; box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7); }
+        .capa-wrapper { width: 100%; background: #000; text-align: center; }
+        .capa-wrapper img { width: 100%; height: auto; display: block; }
+        .content { padding: 24px; }
+        h1 { color: var(--gold); text-align: center; font-size: 1.55rem; margin-bottom: 6px; }
+        .subtitle { text-align: center; font-size: 0.95rem; color: #ddd; margin-bottom: 16px; }
+        .regra-box { background: #331313; border: 1px solid var(--gold); border-left: 5px solid var(--gold); padding: 14px; border-radius: 8px; margin-bottom: 20px; font-size: 0.92rem; color: #fff; }
+        .regra-box strong { color: var(--gold-light); }
+        .alert-error { background: #5c1212; border: 1px solid #ff6b6b; color: #fff; padding: 14px; border-radius: 8px; margin-bottom: 20px; text-align: center; }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; color: var(--gold-light); font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+        input, select, textarea { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-gold); background: #120606; color: #fff; font-size: 1rem; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+        .btn-submit { width: 100%; padding: 15px; background: linear-gradient(135deg, var(--gold), #c89b2b); color: #1a0808; font-weight: 800; font-size: 1.1rem; border: none; border-radius: 10px; cursor: pointer; margin-top: 10px; text-transform: uppercase; }
+        .pix-box { background: #180808; border: 2px solid var(--gold); border-radius: 12px; padding: 20px; text-align: center; }
+        .pix-box h2 { color: var(--gold); margin-bottom: 10px; }
+        .resumo-reserva { background: #2b1111; padding: 12px; border-radius: 8px; margin: 14px 0; font-size: 0.95rem; text-align: left; }
+        .qr-img { background: #fff; padding: 8px; border-radius: 10px; margin: 12px auto; width: 220px; height: 220px; object-fit: contain; display: block; }
+        .btn-copy { background: #333; color: var(--gold-light); border: 1px solid var(--gold); padding: 11px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; margin-bottom: 14px; width: 100%; }
+        .btn-whats { display: block; background: #25D366; color: #fff; text-decoration: none; font-weight: 800; padding: 14px; border-radius: 10px; font-size: 1.05rem; margin-top: 10px; }
+        .footer { text-align: center; font-size: 0.8rem; color: #aaa; padding: 16px; border-top: 1px solid rgba(255,255,255,0.08); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="capa-wrapper">
+        <img src="{{ url_for('static', filename='capa_2026.jpg') }}" alt="Recanto do Papai Noel Curitiba">
+    </div>
+    <div class="content">
+        {% if erro %}
+            <div class="alert-error">{{ erro }}</div>
+        {% endif %}
+
+        {% if reserva %}
+            <div class="pix-box">
+                <h2>🎁 Pré-Reserva Realizada!</h2>
+                <p>Sua vaga para o dia <strong>24/12</strong> está pré-reservada. Para confirmar definitivamente, faça o PIX de <strong>R$ 50,00</strong> e envie o comprovante no WhatsApp.</p>
+                <div class="resumo-reserva">
+                    <p><strong>Responsável:</strong> {{ reserva.responsavel }}</p>
+                    <p><strong>Data:</strong> {{ reserva.data_br }} às <strong>{{ reserva.horario }}</strong> (Entrega de 5 min)</p>
+                    <p><strong>Família:</strong> {{ reserva.numero_criancas }} criança(s) e {{ reserva.numero_adultos }}</p>
+                    <p><strong>Valor:</strong> R$ 50,00</p>
+                    <p style="margin-top: 8px; color: var(--gold-light);"><strong>⚠️ Lembrete:</strong> Entregar os presentes no espaço <strong>até as 14h00 do dia 24/12</strong>.</p>
+                </div>
+                <img class="qr-img" src="{{ url_for('static', filename='KrCode pix Paulo.jpg') }}" alt="QR Code PIX R$ 50,00">
+                <p style="font-size: 0.85rem; color: #ccc; margin-bottom: 8px;">Recebedor: <strong>PAULO DUARTE</strong> | Chave: <strong>(41) 99756-5882</strong></p>
+                <button type="button" class="btn-copy" onclick="copiarPix()">📋 Copiar Código PIX (Copia e Cola)</button>
+                <a class="btn-whats" target="_blank" href="https://wa.me{{ whatsapp_noel }}?text={{ ('Olá Papai Noel! Acabei de reservar a Entrega de Presentes no dia ' + reserva.data_br + ' às ' + reserva.horario + ' em nome de ' + reserva.responsavel + '. Segue o comprovante do PIX de R$ 50,00:') | urlencode }}">📲 Enviar Comprovante no WhatsApp</a>
+                <p style="margin-top: 16px;"><a href="/" style="color: var(--gold); font-size: 0.9rem;">← Fazer outro agendamento</a></p>
+            </div>
+        {% else %}
+            <h1>Entrega de Presentes • 24/12</h1>
+            <p class="subtitle">Atendimento exclusivo de 5 minutos (19h às 24h) • Bairro Uberaba, Curitiba</p>
+            <div class="regra-box">
+                🎅 <strong>ATENÇÃO À REGRA DO DIA 24/12:</strong><br>
+                Os presentes das crianças devem ser entregues antecipadamente no Recanto do Papai Noel <strong>até as 14h00 do dia 24/12</strong> para organização do Bom Velhinho.
+            </div>
+            <form action="/enviar" method="POST">
+                <div class="row">
+                    <div class="form-group">
+                        <label for="data">1. Data do Evento *</label>
+                        <select id="data" name="data" required onchange="carregarHorarios()">
+                            {% for d in datas %}<option value="{{ d.valor }}" selected>{{ d.texto }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="horario">2. Escolha o Horário (5 min) *</label>
+                        <select id="horario" name="horario" required><option value="">Carregando horários...</option></select>
+                    </div>
+                </div>
                 <div class="form-group">
                     <label for="responsavel">3. Nome Completo do Responsável *</label>
                     <input type="text" id="responsavel" name="responsavel" placeholder="Ex: João da Silva" required>
@@ -47,6 +136,3 @@
                 </div>
                 <div class="form-group">
                     <label for="observacoes">10. Nome das Crianças / Observações *</label>
-                    <textarea id="observacoes" name="observacoes" rows="2" placeholder="Informe o nome das crianças para identificação dos presentes" required></textarea>
-                </div>
-                <button type="submit" class="btn-submit">
