@@ -136,3 +136,73 @@
                 </div>
                 <div class="form-group">
                     <label for="observacoes">10. Nome das Crianças / Observações *</label>
+                                                <option value="2">2 crianças</option>
+                            <option value="3">3 crianças</option>
+                            <option value="4">4 crianças</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="numero_adultos">7. Quantos adultos? (Até 4) *</label>
+                        <select id="numero_adultos" name="numero_adultos" required>
+                            <option value="1 adulto">1 adulto</option>
+                            <option value="2 adultos">2 adultos</option>
+                            <option value="3 adultos">3 adultos</option>
+                            <option value="4 adultos">4 adultos</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label for="bairro">8. Bairro *</label>
+                        <input type="text" id="bairro" name="bairro" placeholder="Ex: Uberaba" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="autoriza_imagem">9. Autoriza foto/vídeo para redes sociais? *</label>
+                        <select id="autoriza_imagem" name="autoriza_imagem" required>
+                            <option value="Sim, autorizo">Sim, autorizo</option>
+                            <option value="Não autorizo">Não autorizo</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="observacoes">10. Nome das Crianças / Observações *</label>
+                    <textarea id="observacoes" name="observacoes" rows="2" placeholder="Informe o nome das crianças para identificação dos presentes" required></textarea>
+                </div>
+                <button type="submit" class="btn-submit">Reservar Horário • R$ 50,00</button>
+            </form>
+        {% endif %}
+    </div>
+    <div class="footer">Recanto do Papai Noel • Bairro Uberaba • Curitiba - PR<br>Apoio de Mídia: BackstageTV.com.br/projetos</div>
+</div>
+<script>
+    const codigoPix = "{{ pix_copia_cola }}";
+    async function carregarHorarios() {
+        const dataSelecionada = document.getElementById("data").value;
+        const selectHorario = document.getElementById("horario");
+        if (!dataSelecionada) { selectHorario.innerHTML = '<option value="">Selecione a data primeiro...</option>'; return; }
+        selectHorario.innerHTML = '<option value="">Carregando horários...</option>';
+        const formData = new FormData();
+        formData.append("data", dataSelecionada);
+        try {
+            const resposta = await fetch("/horarios_indisponiveis", { method: "POST", body: formData });
+            const dados = await resposta.json();
+            const todos = dados.horarios_disponiveis || new Array();
+            const ocupados = dados.ocupados || new Array();
+            selectHorario.innerHTML = "";
+            todos.forEach(hora => {
+                const option = document.createElement("option");
+                option.value = hora;
+                if (ocupados.includes(hora)) { option.textContent = hora + " - (ESGOTADO)"; option.disabled = true; }
+                else { option.textContent = hora + " - Disponível"; }
+                selectHorario.appendChild(option);
+            });
+        } catch (e) { selectHorario.innerHTML = '<option value="">Erro ao carregar horários</option>'; }
+    }
+    function copiarPix() {
+        navigator.clipboard.writeText(codigoPix).then(() => { alert("Código PIX copiado! Agora abra o app do seu banco e escolha 'PIX Copia e Cola'."); });
+    }
+    window.addEventListener("DOMContentLoaded", carregarHorarios);
+</script>
+</body>
+</html>
+
